@@ -25,6 +25,9 @@ namespace LastEmber.Player
         /// <summary>Last non-zero direction. Use it to aim attacks and the lantern throw.</summary>
         public Vector2 FacingDirection { get; private set; } = Vector2.down;
 
+        /// <summary>True while the player is holding a movement input.</summary>
+        public bool IsMoving => _moveInput.sqrMagnitude > InputThreshold * InputThreshold;
+
         private void Awake()
         {
             _rigidbody = GetComponent<Rigidbody2D>();
