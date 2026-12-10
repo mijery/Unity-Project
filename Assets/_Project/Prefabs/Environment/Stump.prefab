@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4266245788013149709}
   - component: {fileID: 6702505357082817951}
   - component: {fileID: 939514357097792519}
+  - component: {fileID: 2874550790615317560}
   m_Layer: 0
   m_Name: Stump
   m_TagString: Untagged
@@ -167,3 +168,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac5def316744444084a17adfd94f48b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Combat.Breakable
+--- !u!114 &2874550790615317560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1456110933307170449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 829e0e26292f6fd4dae125e4e7f25813, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Items.LootDropper
+  _lootTable: {fileID: 11400000, guid: 887b2d42770343488c299a8e0caeec64, type: 2}
+  _pickupPrefab: {fileID: 5406014657091181293, guid: 4e78798771e0484ebd3e9c8e2ea7866e, type: 3}
+  _scatterRadius: 0.8

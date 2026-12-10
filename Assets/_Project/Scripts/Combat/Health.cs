@@ -56,10 +56,10 @@ namespace LastEmber.Combat
         }
 
         // Right-click the component header in Play Mode to test damage without enemies.
-        [ContextMenu("Debug: Take 25 Damage")]
+        [ContextMenu("Debug: Take 20% Damage")]
         private void DebugTakeDamage()
         {
-            TakeDamage(25);
+            TakeDamage(Mathf.Max(1, _maxHealth / 5));
         }
     }
 }

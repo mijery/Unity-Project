@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f73330276c654b6409aa82ab1b70492f, type: 3}
+  m_Name: Berry
+  m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Items.ItemData
+  _displayName: Berry
+  _icon: {fileID: 895396344275134808, guid: b78d174d28f44cca8d3e27753ba001f0, type: 3}
+  _healAmount: 1

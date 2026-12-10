@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6205ce8abf8676a4993fe33cb7ef4e08, type: 3}
+  m_Name: Loot_Bush
+  m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Items.LootTable
+  _entries:
+  - Item: {fileID: 11400000, guid: c151b1bdc3c148dbac6e04fe59d60262, type: 2}
+    Chance: 0.7
+    ChancePerDay: 0
+    MinDay: 1
+    MinAmount: 1
+    MaxAmount: 1
+  - Item: {fileID: 11400000, guid: 3593dcb4bdf748bb89df425a70cb2ea6, type: 2}
+    Chance: 0.65
+    ChancePerDay: 0
+    MinDay: 1
+    MinAmount: 1
+    MaxAmount: 2

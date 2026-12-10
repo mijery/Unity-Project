@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f73330276c654b6409aa82ab1b70492f, type: 3}
+  m_Name: Stone
+  m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Items.ItemData
+  _displayName: Stone
+  _icon: {fileID: 5931107289462652653, guid: c4572553518a4ca287ce625d311d7e5e, type: 3}
+  _healAmount: 0

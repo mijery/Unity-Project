@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5919771990744638488}
   - component: {fileID: 2194473255448831628}
   - component: {fileID: 4653164506919030025}
+  - component: {fileID: 1642225568478517505}
   m_Layer: 0
   m_Name: Tree_Pine
   m_TagString: Untagged
@@ -167,3 +168,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac5def316744444084a17adfd94f48b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Combat.Breakable
+--- !u!114 &1642225568478517505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6871780444480346137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 829e0e26292f6fd4dae125e4e7f25813, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Items.LootDropper
+  _lootTable: {fileID: 11400000, guid: 9264a2f460df481bbd6492d6d5a126fe, type: 2}
+  _pickupPrefab: {fileID: 5406014657091181293, guid: 4e78798771e0484ebd3e9c8e2ea7866e, type: 3}
+  _scatterRadius: 0.8

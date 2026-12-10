@@ -4,7 +4,7 @@ namespace LastEmber.Combat
 {
     /// <summary>
     /// An object that disappears when its Health runs out (trees, rocks, bushes...).
-    /// Later it will also drop resources.
+    /// Add a LootDropper next to it to drop resources.
     /// </summary>
     [RequireComponent(typeof(Health))]
     public class Breakable : MonoBehaviour
