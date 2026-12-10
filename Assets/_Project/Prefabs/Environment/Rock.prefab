@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 3142709393848510218}
   - component: {fileID: 5096751761695889473}
   - component: {fileID: 5135948315960592350}
+  - component: {fileID: 6740222244688010292}
+  - component: {fileID: 5577071302978706609}
   m_Layer: 0
   m_Name: Rock
   m_TagString: Untagged
@@ -139,3 +141,29 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.0, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &6740222244688010292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2148260234300447475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20bc053a64854cdb9704c7caab6fad53, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Combat.Health
+  _maxHealth: 1
+  _team: 0
+--- !u!114 &5577071302978706609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2148260234300447475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac5def316744444084a17adfd94f48b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Combat.Breakable

@@ -25,6 +25,14 @@ namespace LastEmber.Player
         /// <summary>Last non-zero direction. Use it to aim attacks and the lantern throw.</summary>
         public Vector2 FacingDirection { get; private set; } = Vector2.down;
 
+        /// <summary>
+        /// FacingDirection snapped to one of 4 directions (up, down, left, right).
+        /// The sprites have only 4 directions, so animations and attacks use this one.
+        /// </summary>
+        public Vector2 FacingCardinal => Mathf.Abs(FacingDirection.x) > Mathf.Abs(FacingDirection.y)
+            ? new Vector2(Mathf.Sign(FacingDirection.x), 0f)
+            : new Vector2(0f, Mathf.Sign(FacingDirection.y));
+
         /// <summary>True while the player is holding a movement input.</summary>
         public bool IsMoving => _moveInput.sqrMagnitude > InputThreshold * InputThreshold;
 

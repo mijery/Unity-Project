@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 118187504459623211}
   - component: {fileID: 1013681326335815624}
   - component: {fileID: 4301799745193548532}
+  - component: {fileID: 2192478011476009285}
+  - component: {fileID: 2103676911570665345}
   m_Layer: 0
   m_Name: Tree_Crimson
   m_TagString: Untagged
@@ -139,3 +141,29 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.8, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &2192478011476009285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8836796624566183966}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20bc053a64854cdb9704c7caab6fad53, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Combat.Health
+  _maxHealth: 1
+  _team: 0
+--- !u!114 &2103676911570665345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8836796624566183966}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac5def316744444084a17adfd94f48b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Combat.Breakable

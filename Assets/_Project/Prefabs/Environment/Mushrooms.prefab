@@ -10,6 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 6725152941623147478}
   - component: {fileID: 3321964697209095686}
+  - component: {fileID: 116215054077042224}
+  - component: {fileID: 6739291375547334419}
+  - component: {fileID: 1884708256069627803}
   m_Layer: 0
   m_Name: Mushrooms
   m_TagString: Untagged
@@ -92,3 +95,45 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 1
   m_BlendShapeWeights: []
+--- !u!61 &116215054077042224
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3131800679664391075}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_Offset: {x: 0, y: 0.25}
+  m_Size: {x: 0.9, y: 0.5}
+  m_EdgeRadius: 0
+--- !u!114 &6739291375547334419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3131800679664391075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20bc053a64854cdb9704c7caab6fad53, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Combat.Health
+  _maxHealth: 1
+  _team: 0
+--- !u!114 &1884708256069627803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3131800679664391075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac5def316744444084a17adfd94f48b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Combat.Breakable

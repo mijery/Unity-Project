@@ -10,6 +10,7 @@ namespace LastEmber.Combat
     public class Health : MonoBehaviour
     {
         [SerializeField, Min(1)] private int _maxHealth = 100;
+        [SerializeField] private Team _team = Team.Neutral;
 
         /// <summary>Called with (current, max) whenever health changes.</summary>
         public event Action<int, int> Changed;
@@ -19,6 +20,7 @@ namespace LastEmber.Combat
 
         public int Current { get; private set; }
         public int Max => _maxHealth;
+        public Team Team => _team;
         public bool IsDead => Current <= 0;
 
         private void Awake()

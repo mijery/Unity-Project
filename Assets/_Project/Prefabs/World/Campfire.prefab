@@ -177,6 +177,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Combat.Health
   _maxHealth: 100
+  _team: 1
 --- !u!114 &285867789589038453
 MonoBehaviour:
   m_ObjectHideFlags: 0
