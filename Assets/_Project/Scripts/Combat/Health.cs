@@ -44,6 +44,15 @@ namespace LastEmber.Combat
             }
         }
 
+        /// <summary>
+        /// Sets health directly, e.g. when a save is loaded. Never kills: the result is at least 1.
+        /// </summary>
+        public void Restore(int current)
+        {
+            Current = Mathf.Clamp(current, 1, _maxHealth);
+            Changed?.Invoke(Current, _maxHealth);
+        }
+
         public void Heal(int amount)
         {
             if (IsDead || amount <= 0)
@@ -55,7 +64,6 @@ namespace LastEmber.Combat
             Changed?.Invoke(Current, _maxHealth);
         }
 
-        // Right-click the component header in Play Mode to test damage without enemies.
         [ContextMenu("Debug: Take 20% Damage")]
         private void DebugTakeDamage()
         {

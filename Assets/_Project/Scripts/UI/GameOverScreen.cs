@@ -40,6 +40,8 @@ namespace LastEmber.UI
 
         private void Restart()
         {
+            // Straight back into the game, without the title screen.
+            MainMenu.SkipOnNextLoad = true;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
     }

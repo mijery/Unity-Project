@@ -45,6 +45,9 @@ namespace LastEmber.World
         public DayPhase Phase { get; private set; } = DayPhase.Day;
         public float PhaseTimeLeft => Mathf.Max(CurrentPhaseDuration - _timeInPhase, 0f);
 
+        /// <summary>Seconds since the current day or night began.</summary>
+        public float TimeInPhase => _timeInPhase;
+
         /// <summary>0 = full daylight, 1 = full night. Changes smoothly at dusk and dawn.</summary>
         public float NightAmount { get; private set; }
 
@@ -77,6 +80,23 @@ namespace LastEmber.World
             {
                 SwitchPhase();
             }
+
+            NightAmount = CalculateNightAmount();
+            ApplyLighting();
+        }
+
+        /// <summary>
+        /// Continues a saved run: sets the day, the phase and the time in it.
+        /// Call it before the first Update (the SaveManager does it in Start).
+        /// DayStarted / NightStarted are not called again for the restored day,
+        /// otherwise morning events (new crates) would repeat on every load.
+        /// </summary>
+        public void Restore(int day, DayPhase phase, float timeInPhase)
+        {
+            Day = Mathf.Max(1, day);
+            Phase = phase;
+            _timeInPhase = Mathf.Clamp(timeInPhase, 0f, CurrentPhaseDuration);
+            _started = true;
 
             NightAmount = CalculateNightAmount();
             ApplyLighting();

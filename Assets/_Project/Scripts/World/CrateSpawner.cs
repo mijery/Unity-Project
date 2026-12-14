@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace LastEmber.World
@@ -44,9 +45,27 @@ namespace LastEmber.World
             {
                 if (TryFindSpot(out Vector2 spot))
                 {
-                    Instantiate(_cratePrefab, spot, Quaternion.identity, transform);
+                    SpawnCrate(spot);
                 }
             }
+        }
+
+        /// <summary>Places a crate. Crates are children of this object.</summary>
+        public void SpawnCrate(Vector2 position)
+        {
+            Instantiate(_cratePrefab, position, Quaternion.identity, transform);
+        }
+
+        /// <summary>Positions of the crates that are still standing (used by the save system).</summary>
+        public List<Vector2> GetCratePositions()
+        {
+            var positions = new List<Vector2>(transform.childCount);
+            foreach (Transform crate in transform)
+            {
+                positions.Add(crate.position);
+            }
+
+            return positions;
         }
 
         private bool TryFindSpot(out Vector2 spot)

@@ -26,6 +26,9 @@ namespace LastEmber.Items
         private Vector2 _to;
         private float _age;
 
+        /// <summary>The item this pickup gives (used by the save system).</summary>
+        public ItemData Item => _item;
+
         public static ItemPickup Spawn(ItemPickup prefab, ItemData item, Vector2 from, Vector2 to)
         {
             ItemPickup pickup = Instantiate(prefab, from, Quaternion.identity);

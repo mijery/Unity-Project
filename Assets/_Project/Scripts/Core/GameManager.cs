@@ -7,6 +7,7 @@ namespace LastEmber.Core
 {
     /// <summary>
     /// Tracks the overall game state. The game is lost when the campfire goes out or the player dies.
+    /// Also pauses the game for the pause menu.
     /// </summary>
     public class GameManager : MonoBehaviour
     {
@@ -15,13 +16,15 @@ namespace LastEmber.Core
         [SerializeField] private Health _playerHealth;
 
         [Header("Game Over")]
-        [Tooltip("Player scripts to switch off on Game Over (movement, attack, animation).")]
+        [Tooltip("Player scripts to switch off on Game Over and while paused (movement, attack, animation).")]
         [SerializeField] private Behaviour[] _disableOnGameOver;
 
         /// <summary>Called once when the game is lost, with a short reason for the UI.</summary>
         public event Action<string> GameOver;
 
         public bool IsGameOver { get; private set; }
+
+        public bool IsPaused { get; private set; }
 
         private void Awake()
         {
@@ -61,6 +64,19 @@ namespace LastEmber.Core
             }
         }
 
+        /// <summary>Stops time and the player's controls (pause menu). Does nothing after Game Over.</summary>
+        public void SetPaused(bool paused)
+        {
+            if (IsGameOver || IsPaused == paused)
+            {
+                return;
+            }
+
+            IsPaused = paused;
+            SetPlayerControlsEnabled(!paused);
+            Time.timeScale = paused ? 0f : 1f;
+        }
+
         private void HandleCampfireDied()
         {
             TriggerGameOver("The campfire has gone out");
@@ -79,18 +95,23 @@ namespace LastEmber.Core
             }
 
             IsGameOver = true;
-
-            foreach (Behaviour behaviour in _disableOnGameOver)
-            {
-                if (behaviour != null)
-                {
-                    behaviour.enabled = false;
-                }
-            }
+            IsPaused = false;
+            SetPlayerControlsEnabled(false);
 
             Time.timeScale = 0f;
             Debug.Log($"Game Over: {reason}");
             GameOver?.Invoke(reason);
+        }
+
+        private void SetPlayerControlsEnabled(bool isEnabled)
+        {
+            foreach (Behaviour behaviour in _disableOnGameOver)
+            {
+                if (behaviour != null)
+                {
+                    behaviour.enabled = isEnabled;
+                }
+            }
         }
     }
 }
