@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using LastEmber.Combat;
+using LastEmber.Crafting;
+using LastEmber.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -24,6 +26,8 @@ namespace LastEmber.Player
         [SerializeField, Min(0.1f)] private float _radius = 0.65f;
         [Tooltip("Hit circle height above the player's feet.")]
         [SerializeField] private float _heightOffset = 0.4f;
+        [Tooltip("How far a hit pushes monsters back (in tiles). Heavy monsters fly less far.")]
+        [SerializeField, Min(0f)] private float _knockback = 1.6f;
 
         private readonly List<Collider2D> _hits = new List<Collider2D>();
         private readonly HashSet<Health> _damaged = new HashSet<Health>();
@@ -68,7 +72,9 @@ namespace LastEmber.Player
 
         private void HandleAttackInput(InputAction.CallbackContext context)
         {
-            if (Time.time < _nextAttackTime)
+            // No swinging while a menu is open: the click belongs to the menu.
+            if (Time.time < _nextAttackTime || Time.timeScale <= 0f || MainMenu.IsOpen || CraftingMenu.IsOpen
+                || _movement.IsStunned)
             {
                 return;
             }
@@ -94,7 +100,22 @@ namespace LastEmber.Player
                 }
 
                 health.TakeDamage(_damage);
+                Push(health);
             }
+        }
+
+        private void Push(Health target)
+        {
+            var pushable = target.GetComponent<IPushable>();
+            if (pushable == null || _knockback <= 0f)
+            {
+                return;
+            }
+
+            // Away from the player; straight ahead if the monster stands right on top of them.
+            Vector2 away = (Vector2)target.transform.position - (Vector2)transform.position;
+            Vector2 direction = away.sqrMagnitude > 0.01f ? away : (Vector2)_movement.FacingCardinal;
+            pushable.Push(direction, _knockback);
         }
 
         private Vector2 GetHitCenter()

@@ -1,53 +1,63 @@
-using System.Collections.Generic;
 using LastEmber.Combat;
-using LastEmber.Items;
 using UnityEngine;
 
 namespace LastEmber.Building
 {
+    /// <summary>
+    /// One fence section. It blocks the player and monsters, joins its rails to the fences next to it
+    /// and turns along the line it is part of: with fences only above or below it runs up-down,
+    /// with fences only at the sides it runs left-right. Where that does not decide
+    /// (a lone section, a corner, a crossing) it keeps the direction the player chose with R.
+    /// </summary>
     [RequireComponent(typeof(Health))]
-    public class Fence : MonoBehaviour
+    public class Fence : Structure
     {
-        private static readonly Dictionary<Vector2Int, Fence> Placed = new Dictionary<Vector2Int, Fence>();
-
         [Tooltip("Horizontal: post alone, rails to the left, rails to the right, rails both ways.")]
         [SerializeField] private Sprite[] _sprites = new Sprite[4];
         [Tooltip("Vertical: post alone, rails up, rails down, rails both ways.")]
         [SerializeField] private Sprite[] _verticalSprites = new Sprite[4];
         [SerializeField] private SpriteRenderer _spriteRenderer;
+        [SerializeField] private BoxCollider2D _collider;
+
+        [Header("Collider (pivot at the bottom of the cell)")]
+        [Tooltip("Left-right section: the low wall along the bottom of the cell.")]
+        [SerializeField] private Vector2 _horizontalSize = new Vector2(1f, 0.6f);
+        [Tooltip("Up-down section: the narrow wall through the middle of the cell.")]
+        [SerializeField] private Vector2 _verticalSize = new Vector2(0.75f, 1f);
 
         private Health _health;
-        private bool _isRegistered;
+        private bool _preferVertical;
+        private bool _isVertical;
 
-        public Vector2Int Cell { get; private set; }
+        public override bool CanTurn => true;
 
-        public bool IsVertical { get; private set; }
+        public override bool IsVertical => _isVertical;
 
-        public static IEnumerable<Fence> All => Placed.Values;
+        /// <summary>
+        /// The direction a fence in this cell takes: from the fences around it,
+        /// or <paramref name="preferVertical"/> when they do not decide.
+        /// </summary>
+        public static bool ChooseVertical(Vector2Int cell, bool preferVertical)
+        {
+            bool atSides = IsFence(cell + Vector2Int.left) || IsFence(cell + Vector2Int.right);
+            bool atEnds = IsFence(cell + Vector2Int.up) || IsFence(cell + Vector2Int.down);
+            return atSides == atEnds ? preferVertical : atEnds;
+        }
 
-        public static bool IsOccupied(Vector2Int cell) => Placed.ContainsKey(cell);
-
-        public static bool TryGet(Vector2Int cell, out Fence fence) => Placed.TryGetValue(cell, out fence);
-
-        public static Vector2Int CellAt(Vector2 position) =>
-            new Vector2Int(Mathf.FloorToInt(position.x), Mathf.FloorToInt(position.y));
-
-        public static Vector3 PositionOf(Vector2Int cell) => new Vector3(cell.x + 0.5f, cell.y, 0f);
-
-        public Sprite PreviewSprite(bool vertical)
+        public override Sprite PreviewSprite(bool vertical)
         {
             Sprite[] set = vertical ? _verticalSprites : _sprites;
             return set != null && set.Length >= 4 ? set[3] : null;
         }
 
-        public void SetVertical(bool vertical)
+        public override void SetVertical(bool vertical)
         {
-            IsVertical = vertical;
-            RefreshSprite();
-            RefreshNeighbors();
+            _preferVertical = vertical;
+            HandleNeighborsChanged();
+            NotifyNeighbors();
         }
 
-        private void Awake()
+        protected override void Awake()
         {
             _health = GetComponent<Health>();
             if (_spriteRenderer == null)
@@ -55,8 +65,12 @@ namespace LastEmber.Building
                 _spriteRenderer = GetComponent<SpriteRenderer>();
             }
 
-            Register(CellAt(transform.position + Vector3.up * 0.5f));
-            IgnorePlayer();
+            if (_collider == null)
+            {
+                _collider = GetComponent<BoxCollider2D>();
+            }
+
+            base.Awake();
         }
 
         private void OnEnable()
@@ -69,66 +83,38 @@ namespace LastEmber.Building
             _health.Died -= HandleDied;
         }
 
-        private void OnDestroy()
+        protected override void HandleNeighborsChanged()
         {
-            if (_isRegistered && Placed.TryGetValue(Cell, out Fence fence) && fence == this)
-            {
-                Placed.Remove(Cell);
-                RefreshNeighbors();
-            }
+            _isVertical = ChooseVertical(Cell, _preferVertical);
+            RefreshCollider();
+            RefreshSprite();
         }
 
-        private void Register(Vector2Int cell)
+        private static bool IsFence(Vector2Int cell) => TryGet(cell, out Structure structure) && structure is Fence;
+
+        private void RefreshCollider()
         {
-            Cell = cell;
-            transform.position = PositionOf(cell);
-            Placed[cell] = this;
-            _isRegistered = true;
-            RefreshSprite();
-            RefreshNeighbors();
-        }
-        private void IgnorePlayer()
-        {
-            if (PlayerInventory.Current == null)
+            if (_collider == null)
             {
                 return;
             }
 
-            Collider2D[] own = GetComponentsInChildren<Collider2D>();
-            foreach (Collider2D playerCollider in PlayerInventory.Current.GetComponentsInChildren<Collider2D>())
-            {
-                foreach (Collider2D fenceCollider in own)
-                {
-                    Physics2D.IgnoreCollision(fenceCollider, playerCollider);
-                }
-            }
+            Vector2 size = _isVertical ? _verticalSize : _horizontalSize;
+            _collider.size = size;
+            _collider.offset = new Vector2(0f, size.y * 0.5f);
         }
 
-        private static readonly Vector2Int[] Directions =
-        {
-            Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down,
-        };
-
-        private void RefreshNeighbors()
-        {
-            foreach (Vector2Int direction in Directions)
-            {
-                if (Placed.TryGetValue(Cell + direction, out Fence neighbor) && neighbor != null)
-                {
-                    neighbor.RefreshSprite();
-                }
-            }
-        }
         private void RefreshSprite()
         {
-            Sprite[] set = IsVertical ? _verticalSprites : _sprites;
+            Sprite[] set = _isVertical ? _verticalSprites : _sprites;
             if (_spriteRenderer == null || set == null || set.Length < 4)
             {
                 return;
             }
 
-            bool first = IsOccupied(Cell + (IsVertical ? Vector2Int.up : Vector2Int.left));
-            bool second = IsOccupied(Cell + (IsVertical ? Vector2Int.down : Vector2Int.right));
+            // Rails reach out to any fence on the line, whichever way that one runs.
+            bool first = IsFence(Cell + (_isVertical ? Vector2Int.up : Vector2Int.left));
+            bool second = IsFence(Cell + (_isVertical ? Vector2Int.down : Vector2Int.right));
             int index = first || second ? (first ? 1 : 0) + (second ? 2 : 0) : 3;
             _spriteRenderer.sprite = set[index];
         }

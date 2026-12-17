@@ -8,7 +8,7 @@ namespace LastEmber.Enemies
 {
     [RequireComponent(typeof(Health))]
     [RequireComponent(typeof(Rigidbody2D))]
-    public class Enemy : MonoBehaviour
+    public class Enemy : MonoBehaviour, IPushable
     {
         [Header("Movement")]
         [SerializeField, Min(0f)] private float _moveSpeed = 2.5f;
@@ -30,6 +30,28 @@ namespace LastEmber.Enemies
         [SerializeField, Min(0)] private int _damageToCampfire = 5;
         [Tooltip("0 = cannot break fences and walks around them. More = smashes a fence in its way.")]
         [SerializeField, Min(0)] private int _damageToFences;
+
+        [Header("Knockback")]
+        [Tooltip("Share of a hit's push this monster takes: 1 = full, 0.5 = half as far (heavy), 0 = cannot be pushed.")]
+        [SerializeField, Range(0f, 1f)] private float _knockbackTaken = 1f;
+        [Tooltip("Seconds the push lasts.")]
+        [SerializeField, Min(0.05f)] private float _knockbackTime = 0.15f;
+        [Tooltip("Seconds it stands dazed after the push before walking on.")]
+        [SerializeField, Min(0f)] private float _knockbackDaze = 0.25f;
+
+        [Header("Heavy attack (bosses)")]
+        [Tooltip("Every Nth attack is a slow ground slam that hits all around and stuns the player. 0 = never.")]
+        [SerializeField, Min(0)] private int _heavyEvery;
+        [Tooltip("Seconds of the slam's wind-up: the warning circle grows, time to run out of it.")]
+        [SerializeField, Min(0.1f)] private float _heavyWindUp = 1f;
+        [SerializeField, Min(0.1f)] private float _heavyRadius = 1.8f;
+        [SerializeField, Min(0)] private int _heavyDamageToPlayer = 2;
+        [SerializeField, Min(0)] private int _heavyDamageToCampfire = 10;
+        [SerializeField, Min(0f)] private float _stunTime = 1.5f;
+        [SerializeField, Min(0f)] private float _heavyRecovery = 1f;
+        [Tooltip("Optional. A circle on the ground showing where the slam will land.")]
+        [SerializeField] private SpriteRenderer _slamWarning;
+        [SerializeField] private Color _chargeColor = new Color(1f, 0.85f, 0.3f, 1f);
 
         [Header("Visuals")]
         [SerializeField] private SpriteRenderer _spriteRenderer;
@@ -54,6 +76,12 @@ namespace LastEmber.Enemies
         private static readonly float[] SteerAngles = { 45f, 90f, 135f };
         private const float ProbeDistance = 0.35f;
         private Coroutine _hurtFlash;
+        private Coroutine _attack;
+        private Color _baseColor = Color.white;
+        private int _attackCount;
+        private Vector2 _pushVelocity;
+        private float _pushedUntil;
+        private float _dazedUntil;
 
         public bool IsAlive => !_isGone && !_health.IsDead;
 
@@ -67,6 +95,16 @@ namespace LastEmber.Enemies
             if (_spriteRenderer == null)
             {
                 _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            }
+
+            if (_spriteRenderer != null)
+            {
+                _baseColor = _spriteRenderer.color;
+            }
+
+            if (_slamWarning != null)
+            {
+                _slamWarning.enabled = false;
             }
 
             if (_animator != null)
@@ -109,8 +147,37 @@ namespace LastEmber.Enemies
             }
         }
 
+        /// <summary>A hit throws the monster back and breaks off the swing it was making.</summary>
+        public void Push(Vector2 direction, float distance)
+        {
+            float scaled = distance * _knockbackTaken;
+            if (!IsAlive || scaled <= 0f || direction.sqrMagnitude < 0.0001f)
+            {
+                return;
+            }
+
+            if (_attack != null)
+            {
+                StopCoroutine(_attack);
+                _attack = null;
+                _isAttacking = false;
+                EndCharge();
+            }
+
+            _pushVelocity = direction.normalized * (scaled / _knockbackTime);
+            _pushedUntil = Time.time + _knockbackTime;
+            _dazedUntil = _pushedUntil + _knockbackDaze;
+        }
+
         private void FixedUpdate()
         {
+            if (IsAlive && Time.time < _dazedUntil)
+            {
+                // Flying back, then standing dazed for a moment.
+                _body.linearVelocity = Time.time < _pushedUntil ? _pushVelocity : Vector2.zero;
+                return;
+            }
+
             Health target = ChooseTarget();
             if (!IsAlive || _isAttacking || target == null)
             {
@@ -128,7 +195,7 @@ namespace LastEmber.Enemies
                 Vector2 aim = toTarget.sqrMagnitude > 0.0001f
                     ? toTarget.normalized
                     : ((Vector2)target.transform.position - _body.position).normalized;
-                StartCoroutine(Attack(aim));
+                _attack = StartCoroutine(Attack(aim));
                 return;
             }
 
@@ -140,7 +207,7 @@ namespace LastEmber.Enemies
                 if (_damageToFences > 0 && obstacle.GetComponentInParent<Fence>() != null)
                 {
                     _body.linearVelocity = Vector2.zero;
-                    StartCoroutine(Attack(direction));
+                    _attack = StartCoroutine(Attack(direction));
                     return;
                 }
 
@@ -226,6 +293,13 @@ namespace LastEmber.Enemies
 
         private IEnumerator Attack(Vector2 direction)
         {
+            _attackCount++;
+            if (_heavyEvery > 0 && _attackCount % _heavyEvery == 0)
+            {
+                yield return HeavyAttack();
+                yield break;
+            }
+
             _isAttacking = true;
             if (_hasAttackTrigger)
             {
@@ -241,6 +315,105 @@ namespace LastEmber.Enemies
 
             yield return new WaitForSeconds(_recovery);
             _isAttacking = false;
+            _attack = null;
+        }
+
+        // The slam: a long, clearly shown wind-up, then a hit all around that stuns the player.
+        private IEnumerator HeavyAttack()
+        {
+            _isAttacking = true;
+            if (_hasAttackTrigger)
+            {
+                _animator.SetTrigger(_attackTrigger);
+            }
+
+            for (float t = 0f; t < _heavyWindUp; t += Time.deltaTime)
+            {
+                if (!IsAlive)
+                {
+                    // Killed during the wind-up: the fade-out takes over the sprite.
+                    if (_slamWarning != null)
+                    {
+                        _slamWarning.enabled = false;
+                    }
+
+                    yield break;
+                }
+
+                float k = t / _heavyWindUp;
+                ShowCharge(k);
+                yield return null;
+            }
+
+            EndCharge();
+            if (IsAlive)
+            {
+                Slam();
+            }
+
+            yield return new WaitForSeconds(_heavyRecovery);
+            _isAttacking = false;
+            _attack = null;
+        }
+
+        private void ShowCharge(float progress)
+        {
+            if (_spriteRenderer != null)
+            {
+                // Blinks faster and faster as the slam comes.
+                float blink = Mathf.PingPong(progress * progress * 12f, 1f);
+                _spriteRenderer.color = Color.Lerp(_baseColor, _chargeColor, blink);
+            }
+
+            if (_slamWarning != null)
+            {
+                _slamWarning.enabled = true;
+                float parentScale = Mathf.Max(0.01f, transform.lossyScale.x);
+                _slamWarning.transform.localScale = Vector3.one * (_heavyRadius * 2f * Mathf.Lerp(0.3f, 1f, progress) / parentScale);
+                Color color = _slamWarning.color;
+                color.a = Mathf.Lerp(0.15f, 0.55f, progress);
+                _slamWarning.color = color;
+            }
+        }
+
+        private void EndCharge()
+        {
+            if (_spriteRenderer != null)
+            {
+                _spriteRenderer.color = _baseColor;
+            }
+
+            if (_slamWarning != null)
+            {
+                _slamWarning.enabled = false;
+            }
+        }
+
+        private void Slam()
+        {
+            var damaged = new HashSet<Health>();
+            foreach (Collider2D hit in Physics2D.OverlapCircleAll(transform.position, _heavyRadius))
+            {
+                Health target = hit.GetComponentInParent<Health>();
+                if (target == null || target.Team != Team.Player || !damaged.Add(target))
+                {
+                    continue;
+                }
+
+                int damage = target == _campfire ? _heavyDamageToCampfire
+                    : target.GetComponent<Fence>() != null ? Mathf.Max(_damageToFences, _heavyDamageToPlayer)
+                    : _heavyDamageToPlayer;
+                if (damage > 0)
+                {
+                    target.TakeDamage(Scaled(damage));
+                }
+
+                var stunnable = target.GetComponent<IStunnable>();
+                if (stunnable != null && _stunTime > 0f)
+                {
+                    stunnable.Stun(_stunTime);
+                }
+            }
         }
 
         private void Hit(Vector2 center)
@@ -273,7 +446,8 @@ namespace LastEmber.Enemies
 
         private void HandleDamaged(int current, int max)
         {
-            if (current <= 0 || _spriteRenderer == null)
+            // No red blink during the slam's wind-up: the charge blinking must stay readable.
+            if (current <= 0 || _spriteRenderer == null || (_slamWarning != null && _slamWarning.enabled))
             {
                 return;
             }
@@ -290,7 +464,7 @@ namespace LastEmber.Enemies
         {
             _spriteRenderer.color = _hurtColor;
             yield return new WaitForSeconds(0.1f);
-            _spriteRenderer.color = Color.white;
+            _spriteRenderer.color = _baseColor;
             _hurtFlash = null;
         }
 
@@ -310,7 +484,7 @@ namespace LastEmber.Enemies
 
             if (_spriteRenderer != null)
             {
-                Color start = Color.white;
+                Color start = _baseColor;
                 for (float t = 0f; t < _fadeOutTime; t += Time.deltaTime)
                 {
                     _spriteRenderer.color = new Color(start.r, start.g, start.b, 1f - t / _fadeOutTime);
@@ -327,6 +501,11 @@ namespace LastEmber.Enemies
             Gizmos.DrawWireSphere(transform.position, _aggroRadius);
             Gizmos.color = Color.red;
             Gizmos.DrawWireSphere(transform.position, _attackRange);
+            if (_heavyEvery > 0)
+            {
+                Gizmos.color = Color.yellow;
+                Gizmos.DrawWireSphere(transform.position, _heavyRadius);
+            }
         }
     }
 }

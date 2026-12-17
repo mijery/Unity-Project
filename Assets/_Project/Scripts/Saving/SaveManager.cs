@@ -87,6 +87,7 @@ namespace LastEmber.Saving
             if (_gameManager != null)
             {
                 _gameManager.GameOver += HandleGameOver;
+                _gameManager.Won += SaveSystem.Delete;
             }
         }
 
@@ -95,6 +96,7 @@ namespace LastEmber.Saving
             if (_gameManager != null)
             {
                 _gameManager.GameOver -= HandleGameOver;
+                _gameManager.Won -= SaveSystem.Delete;
             }
         }
 
@@ -214,9 +216,14 @@ namespace LastEmber.Saving
                 }
             }
 
-            foreach (Fence fence in Fence.All)
+            foreach (Structure structure in Structure.All)
             {
-                (fence.IsVertical ? data.VerticalFences : data.Fences).Add(fence.Cell);
+                data.Structures.Add(new StructureState
+                {
+                    Item = structure.Item.name,
+                    Cell = structure.Cell,
+                    Vertical = structure.IsVertical,
+                });
             }
 
             return data;
@@ -278,17 +285,25 @@ namespace LastEmber.Saving
                 }
             }
 
-            FenceBuilder builder = _player.GetComponent<FenceBuilder>();
+            StructureBuilder builder = _player.GetComponent<StructureBuilder>();
             if (builder != null)
             {
+                foreach (StructureState structure in data.Structures ?? new List<StructureState>())
+                {
+                    if (TryGetItem(structure.Item, out ItemData item))
+                    {
+                        builder.PlaceFree(item, structure.Cell, structure.Vertical);
+                    }
+                }
+
                 foreach (Vector2Int cell in data.Fences ?? new List<Vector2Int>())
                 {
-                    builder.BuildFree(cell, false);
+                    builder.PlaceFreeFence(cell, false);
                 }
 
                 foreach (Vector2Int cell in data.VerticalFences ?? new List<Vector2Int>())
                 {
-                    builder.BuildFree(cell, true);
+                    builder.PlaceFreeFence(cell, true);
                 }
             }
         }

@@ -35,6 +35,13 @@ namespace LastEmber.Enemies
         [SerializeField] private Enemy _runnerPrefab;
         [SerializeField] private Enemy _brutePrefab;
 
+        [Header("Boss")]
+        [Tooltip("Comes on the boss night on top of the usual monsters. Stays after dawn until it is beaten.")]
+        [SerializeField] private Enemy _bossPrefab;
+        [SerializeField, Min(1)] private int _bossNight = 3;
+        [Tooltip("Seconds after nightfall before the boss appears.")]
+        [SerializeField, Min(0f)] private float _bossDelay = 6f;
+
         [Header("Nights (element 0 = night 1)")]
         [SerializeField] private List<NightWave> _nights = new List<NightWave>
         {
@@ -59,6 +66,7 @@ namespace LastEmber.Enemies
         private Health _playerHealth;
         private int _lastNightSpawned;
         private DayPhase _lastPhase = DayPhase.Day;
+        private bool _bossSpawned;
 
         private void Start()
         {
@@ -96,6 +104,11 @@ namespace LastEmber.Enemies
             {
                 _lastNightSpawned = cycle.Day;
                 StartCoroutine(SpawnNight(cycle.Day));
+                if (cycle.Day == _bossNight && _bossPrefab != null && !_bossSpawned)
+                {
+                    _bossSpawned = true;
+                    Invoke(nameof(SpawnBoss), _bossDelay);
+                }
             }
 
             if (cycle.Phase == DayPhase.Day && _lastPhase == DayPhase.Night)
@@ -130,6 +143,15 @@ namespace LastEmber.Enemies
                 Spawn(prefab, wave.DamageMultiplier);
                 yield return new WaitForSeconds(delay);
             }
+        }
+
+        // Not in the list of tonight's monsters: dawn does not make the boss vanish.
+        private void SpawnBoss()
+        {
+            NightWave wave = _nights[Mathf.Clamp(_bossNight - 1, 0, _nights.Count - 1)];
+            Enemy boss = Instantiate(_bossPrefab, FindSpawnPoint(), Quaternion.identity, transform);
+            boss.Setup(_playerHealth, _campfire.Health, wave.DamageMultiplier);
+            Debug.Log("NightSpawner: the boss has come.");
         }
 
         private void Spawn(Enemy prefab, float damageMultiplier)

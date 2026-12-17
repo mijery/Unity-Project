@@ -13,6 +13,9 @@ namespace LastEmber.UI
         [SerializeField] private GameManager _gameManager;
         [SerializeField] private GameObject _panel;
         [SerializeField] private Text _reasonText;
+        [Tooltip("The big title: \"GAME OVER\", or \"VICTORY\" when the game is won.")]
+        [SerializeField] private Text _titleText;
+        [SerializeField] private Color _victoryColor = new Color(1f, 0.82f, 0.3f, 1f);
         [SerializeField] private Button _restartButton;
 
         private void Awake()
@@ -24,11 +27,13 @@ namespace LastEmber.UI
         private void OnEnable()
         {
             _gameManager.GameOver += Show;
+            _gameManager.Won += ShowVictory;
         }
 
         private void OnDisable()
         {
             _gameManager.GameOver -= Show;
+            _gameManager.Won -= ShowVictory;
         }
 
         private void Show(string reason)
@@ -36,6 +41,17 @@ namespace LastEmber.UI
             _reasonText.text = reason;
             _panel.SetActive(true);
             _restartButton.Select();
+        }
+
+        private void ShowVictory()
+        {
+            if (_titleText != null)
+            {
+                _titleText.text = "VICTORY";
+                _titleText.color = _victoryColor;
+            }
+
+            Show("You took the Ember Key from the Shadow Lord. The fire is safe.");
         }
 
         private void Restart()

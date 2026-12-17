@@ -31,7 +31,11 @@ namespace LastEmber.Saving
         public List<Vector2> Crates = new List<Vector2>();
         [Tooltip("Items lying on the ground that were not picked up yet.")]
         public List<PickupState> Pickups = new List<PickupState>();
+        [Tooltip("Fences, torches... the player has built.")]
+        public List<StructureState> Structures = new List<StructureState>();
+        [Tooltip("Only read: fences from saves made before torches (now in Structures).")]
         public List<Vector2Int> Fences = new List<Vector2Int>();
+        [Tooltip("Only read: fences from saves made before torches (now in Structures).")]
         public List<Vector2Int> VerticalFences = new List<Vector2Int>();
     }
     [Serializable]
@@ -39,6 +43,14 @@ namespace LastEmber.Saving
     {
         public string Item;
         public int Amount;
+    }
+    [Serializable]
+    public class StructureState
+    {
+        [Tooltip("Name of the item the structure is built from.")]
+        public string Item;
+        public Vector2Int Cell;
+        public bool Vertical;
     }
     [Serializable]
     public class PickupState

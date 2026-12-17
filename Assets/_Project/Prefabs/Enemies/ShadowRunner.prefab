@@ -219,6 +219,9 @@ MonoBehaviour:
   _damageToPlayer: 1
   _damageToCampfire: 4
   _damageToFences: 0
+  _knockbackTaken: 1
+  _knockbackTime: 0.15
+  _knockbackDaze: 0.25
   _spriteRenderer: {fileID: 5100000000000000003}
   _animator: {fileID: 5100000000000000004}
   _attackTrigger: Attack

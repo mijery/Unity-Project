@@ -47,7 +47,7 @@
                     "priority": 0
                 },
                 {
-                    "name": "ThrowLantern",
+                    "name": "Throw",
                     "type": "Button",
                     "id": "534a57f8-a7b9-4346-8986-4da10446fe88",
                     "expectedControlType": "",
@@ -75,6 +75,15 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "Craft",
+                    "type": "Button",
+                    "id": "53967187-bb83-4f6e-a2be-741dfbce7620",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -305,7 +314,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
-                    "action": "ThrowLantern",
+                    "action": "Throw",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -316,7 +325,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
-                    "action": "ThrowLantern",
+                    "action": "Throw",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -350,6 +359,28 @@
                     "processors": "",
                     "groups": ";Gamepad",
                     "action": "Eat",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3238d953-2f4d-45ce-a801-bc0a90a99420",
+                    "path": "<Keyboard>/i",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Craft",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2260564c-449d-49b3-92d1-8ca272ca7f2b",
+                    "path": "<Gamepad>/select",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Craft",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

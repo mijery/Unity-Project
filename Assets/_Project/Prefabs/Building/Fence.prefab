@@ -168,6 +168,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98a6879f41f7469591f203ebf446901b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LastEmber.Building.Fence
+  _item: {fileID: 11400000, guid: fdd3d810dcc04f70bd8ee99779f5d33a, type: 2}
   _sprites:
   - {fileID: 3723149190595139521, guid: 1951e29242fe42b0989c44c74688ec0e, type: 3}
   - {fileID: 4164596580995592642, guid: 1951e29242fe42b0989c44c74688ec0e, type: 3}
@@ -179,3 +180,6 @@ MonoBehaviour:
   - {fileID: 320640217371818435, guid: 1951e29242fe42b0989c44c74688ec0e, type: 3}
   - {fileID: -2658180243212787506, guid: 1951e29242fe42b0989c44c74688ec0e, type: 3}
   _spriteRenderer: {fileID: 5400000000000000003}
+  _collider: {fileID: 5400000000000000004}
+  _horizontalSize: {x: 1, y: 0.6}
+  _verticalSize: {x: 0.75, y: 1}

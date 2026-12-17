@@ -1,4 +1,5 @@
 using LastEmber.Core;
+using LastEmber.Crafting;
 using LastEmber.Saving;
 using UnityEngine;
 using UnityEngine.Events;
@@ -78,7 +79,8 @@ namespace LastEmber.UI
         private void HandlePause(InputAction.CallbackContext context)
         {
             // The main menu has its own Back; Esc must not unpause the game behind it.
-            if (_gameManager.IsGameOver || MainMenu.IsOpen)
+            // Esc over the crafting window only closes that window.
+            if (_gameManager.IsGameOver || MainMenu.IsOpen || CraftingMenu.IsOpen)
             {
                 return;
             }

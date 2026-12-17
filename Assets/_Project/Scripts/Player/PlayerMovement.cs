@@ -1,10 +1,11 @@
+using LastEmber.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LastEmber.Player
 {
     [RequireComponent(typeof(Rigidbody2D))]
-    public class PlayerMovement : MonoBehaviour
+    public class PlayerMovement : MonoBehaviour, IStunnable
     {
         private const float InputThreshold = 0.01f;
 
@@ -18,9 +19,13 @@ namespace LastEmber.Player
 
         [Header("Visuals")]
         [SerializeField] private SpriteRenderer _spriteRenderer;
+        [Tooltip("Optional. Shown above the head while stunned (spinning stars).")]
+        [SerializeField] private Transform _stunIndicator;
+        [SerializeField] private float _stunSpinSpeed = 360f;
 
         private Rigidbody2D _rigidbody;
         private Vector2 _moveInput;
+        private float _stunnedUntil;
 
         /// <summary>Last non-zero direction. Use it to aim attacks and the lantern throw.</summary>
         public Vector2 FacingDirection { get; private set; } = Vector2.down;
@@ -35,6 +40,14 @@ namespace LastEmber.Player
 
         /// <summary>True while the player is holding a movement input.</summary>
         public bool IsMoving => _moveInput.sqrMagnitude > InputThreshold * InputThreshold;
+
+        /// <summary>True while a heavy hit keeps the player from moving, attacking and building.</summary>
+        public bool IsStunned => Time.time < _stunnedUntil;
+
+        public void Stun(float seconds)
+        {
+            _stunnedUntil = Mathf.Max(_stunnedUntil, Time.time + seconds);
+        }
 
         private void Awake()
         {
@@ -72,7 +85,9 @@ namespace LastEmber.Player
 
         private void Update()
         {
-            _moveInput = Vector2.ClampMagnitude(_moveAction.action.ReadValue<Vector2>(), 1f);
+            bool stunned = IsStunned;
+            UpdateStunIndicator(stunned);
+            _moveInput = stunned ? Vector2.zero : Vector2.ClampMagnitude(_moveAction.action.ReadValue<Vector2>(), 1f);
 
             if (_moveInput.sqrMagnitude > InputThreshold * InputThreshold)
             {
@@ -92,6 +107,24 @@ namespace LastEmber.Player
                 _rigidbody.linearVelocity,
                 targetVelocity,
                 rate * Time.fixedDeltaTime);
+        }
+
+        private void UpdateStunIndicator(bool stunned)
+        {
+            if (_stunIndicator == null)
+            {
+                return;
+            }
+
+            if (_stunIndicator.gameObject.activeSelf != stunned)
+            {
+                _stunIndicator.gameObject.SetActive(stunned);
+            }
+
+            if (stunned)
+            {
+                _stunIndicator.Rotate(0f, 0f, _stunSpinSpeed * Time.deltaTime);
+            }
         }
 
         private void UpdateSpriteFlip()
