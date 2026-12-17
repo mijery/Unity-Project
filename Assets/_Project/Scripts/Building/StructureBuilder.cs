@@ -43,6 +43,7 @@ namespace LastEmber.Building
         private Text _hintText;
         private Transform _parent;
         private int _selected;
+        private int _lastOpened = -1;
 
         public bool IsBuilding { get; private set; }
 
@@ -174,7 +175,12 @@ namespace LastEmber.Building
             IsBuilding = value;
             if (value)
             {
-                SelectFirstOwned();
+                SelectNextOwned();
+            }
+            else
+            {
+                // Picked another one with 1/2 or the wheel: the circle goes on from it.
+                _lastOpened = _selected;
             }
 
             if (_ghost != null)
@@ -188,19 +194,17 @@ namespace LastEmber.Building
             }
         }
 
-        // Opening build mode with no fences but some torches picks the torch right away.
-        private void SelectFirstOwned()
+        // Every B that opens build mode takes the next structure you own, in a circle:
+        // B fence, B close, B torch, B close, B fence... With only one kind owned it is always that one.
+        private void SelectNextOwned()
         {
-            if (_inventory.Count(Selected.Item) > 0)
+            for (int step = 1; step <= _structures.Length; step++)
             {
-                return;
-            }
-
-            for (int i = 0; i < _structures.Length; i++)
-            {
+                int i = (_lastOpened + step + _structures.Length) % _structures.Length;
                 if (_inventory.Count(_structures[i].Item) > 0)
                 {
                     _selected = i;
+                    _lastOpened = i;
                     return;
                 }
             }
