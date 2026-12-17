@@ -31,6 +31,8 @@ namespace LastEmber.Saving
         public List<Vector2> Crates = new List<Vector2>();
         [Tooltip("Items lying on the ground that were not picked up yet.")]
         public List<PickupState> Pickups = new List<PickupState>();
+        public List<Vector2Int> Fences = new List<Vector2Int>();
+        public List<Vector2Int> VerticalFences = new List<Vector2Int>();
     }
     [Serializable]
     public class ItemCount

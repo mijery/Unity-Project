@@ -11,6 +11,11 @@ namespace LastEmber.Combat
     {
         [SerializeField, Min(1)] private int _maxHealth = 100;
         [SerializeField] private Team _team = Team.Neutral;
+        [Tooltip("Seconds after a hit during which new hits are ignored (0 = off). " +
+                 "For the player, so a crowd of monsters cannot take every heart at once.")]
+        [SerializeField, Min(0f)] private float _invulnerabilityTime;
+
+        private float _invulnerableUntil;
 
         /// <summary>Called with (current, max) whenever health changes.</summary>
         public event Action<int, int> Changed;
@@ -30,11 +35,12 @@ namespace LastEmber.Combat
 
         public void TakeDamage(int amount)
         {
-            if (IsDead || amount <= 0)
+            if (IsDead || amount <= 0 || Time.time < _invulnerableUntil)
             {
                 return;
             }
 
+            _invulnerableUntil = Time.time + _invulnerabilityTime;
             Current = Mathf.Max(Current - amount, 0);
             Changed?.Invoke(Current, _maxHealth);
 

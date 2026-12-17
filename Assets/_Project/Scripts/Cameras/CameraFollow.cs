@@ -36,7 +36,6 @@ namespace LastEmber.Cameras
 
         private void Start()
         {
-            // Start already centered on the target, without sliding in from the scene position.
             transform.position = GetDesiredPosition();
         }
 
@@ -66,8 +65,6 @@ namespace LastEmber.Cameras
             position.y = ClampAxis(position.y, bounds.min.y + halfHeight, bounds.max.y - halfHeight, bounds.center.y);
             return position;
         }
-
-        // If the map is smaller than the view on this axis, keep the camera centered on the map.
         private static float ClampAxis(float value, float min, float max, float center)
         {
             return min > max ? center : Mathf.Clamp(value, min, max);

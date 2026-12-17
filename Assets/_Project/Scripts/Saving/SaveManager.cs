@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LastEmber.Building;
 using LastEmber.Combat;
 using LastEmber.Core;
 using LastEmber.Items;
@@ -213,6 +214,11 @@ namespace LastEmber.Saving
                 }
             }
 
+            foreach (Fence fence in Fence.All)
+            {
+                (fence.IsVertical ? data.VerticalFences : data.Fences).Add(fence.Cell);
+            }
+
             return data;
         }
 
@@ -269,6 +275,20 @@ namespace LastEmber.Saving
                     {
                         ItemPickup.Spawn(_pickupPrefab, item, pickup.Position, pickup.Position);
                     }
+                }
+            }
+
+            FenceBuilder builder = _player.GetComponent<FenceBuilder>();
+            if (builder != null)
+            {
+                foreach (Vector2Int cell in data.Fences ?? new List<Vector2Int>())
+                {
+                    builder.BuildFree(cell, false);
+                }
+
+                foreach (Vector2Int cell in data.VerticalFences ?? new List<Vector2Int>())
+                {
+                    builder.BuildFree(cell, true);
                 }
             }
         }
